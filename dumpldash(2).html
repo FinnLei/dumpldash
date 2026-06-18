@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DumplDash — Fresh Dumplings at UvA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:           #FFFFFF;
+            --cream:        #F6EAD8;
+            --orange:       #C4511A;
+            --orange-light: #F5EAD8;
+            --dark:         #1A1009;
+            --muted:        #7A6A5A;
+            --white:        #FFFFFF;
+            --border:       #EAE0D4;
+            --pill-bg:      #1A1009;
+            --pill-text:    #D4732A;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--dark); min-height: 100vh; }
+
+        /* NAV */
+        nav { background: var(--white); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .nav-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; padding: 0 28px; height: 64px; gap: 6px; }
+        .nav-logo { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.4rem; color: var(--dark); margin-right: auto; }
+        .nav-logo em { color: var(--orange); font-style: normal; }
+        .tab-btn { font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 700; padding: 8px 22px; border: none; background: transparent; color: var(--muted); cursor: pointer; border-radius: 100px; transition: all 0.2s; }
+        .tab-btn:hover { color: var(--dark); background: var(--cream); }
+        .tab-btn.active { background: var(--pill-bg); color: var(--pill-text); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* HERO */
+        .hero { background: var(--cream); padding: 100px 24px 120px; text-align: center; position: relative; overflow: hidden; border-bottom: 1px solid var(--border); }
+        .hero-wedge { position: absolute; bottom: -28px; left: -60px; width: 50%; height: 100px; background: var(--orange); transform: rotate(-4deg); z-index: 0; }
+        .hero-content { position: relative; z-index: 1; }
+        .badge { display: inline-block; background: var(--pill-bg); color: var(--pill-text); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 16px; border-radius: 100px; margin-bottom: 28px; }
+        .hero h1 { font-family: 'Playfair Display', serif; font-weight: 800; font-size: clamp(2.4rem, 5.5vw, 4.2rem); color: var(--dark); line-height: 1.1; margin-bottom: 24px; }
+        .hero h1 em { color: var(--orange); font-style: normal; }
+        .hero-values { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 28px; }
+        .hero-value { font-family: 'Playfair Display', serif; font-weight: 700; font-size: clamp(1.1rem, 2.5vw, 1.5rem); color: var(--orange); }
+        .hero-dot { font-size: 1.2rem; color: var(--border); margin: 0 14px; line-height: 1; }
+        .hero p { font-size: 1rem; color: var(--muted); max-width: 440px; margin: 0 auto 40px; line-height: 1.75; }
+        .btn-primary { display: inline-block; background: var(--pill-bg); color: var(--pill-text); font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 1rem; padding: 14px 38px; border-radius: 100px; border: none; cursor: pointer; transition: all 0.2s; }
+        .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+
+        /* STAT BAR */
+        .stat-bar { background: var(--dark); padding: 40px 28px; }
+        .stat-bar-inner { max-width: 800px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+        .stat-item { text-align: center; padding: 0 24px; }
+        .stat-item + .stat-item { border-left: 1px solid rgba(255,255,255,0.1); }
+        .stat-num { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 2.4rem; color: var(--pill-text); line-height: 1; margin-bottom: 6px; }
+        .stat-label { font-size: 0.85rem; color: rgba(255,255,255,0.5); }
+
+        /* HOME SECTIONS */
+        .section-wrap { max-width: 1060px; margin: 0 auto; padding: 88px 28px; }
+        .eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
+        .section-title { font-family: 'Playfair Display', serif; font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.2rem); color: var(--dark); margin-bottom: 48px; }
+        .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2px; background: var(--border); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+        .step { background: var(--white); padding: 36px 28px; }
+        .step-num { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 2.2rem; color: var(--orange); margin-bottom: 16px; line-height: 1; }
+        .step h3 { font-weight: 700; font-size: 1rem; margin-bottom: 10px; }
+        .step p { font-size: 0.875rem; color: var(--muted); line-height: 1.7; }
+        .about-strip { background: var(--cream); border-top: 1px solid var(--border); padding: 96px 24px; }
+        .about-inner { max-width: 640px; margin: 0 auto; text-align: center; }
+        .about-inner h2 { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.9rem; margin-bottom: 20px; line-height: 1.2; }
+        .about-inner p { color: var(--muted); font-size: 1rem; line-height: 1.85; }
+
+        /* PRICING TIERS */
+        .pricing-tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 36px; }
+        @media (max-width: 600px) { .pricing-tiers { grid-template-columns: 1fr; } }
+        .tier { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 20px 18px; text-align: center; position: relative; }
+        .tier-2 { background: #F5C97A; border-color: #F5C97A; }
+        .tier-3 { background: #E8A030; border-color: #E8A030; }
+        .tier-4 { background: var(--orange); border-color: var(--orange); }
+        .tier-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--orange); color: var(--white); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 12px; border-radius: 100px; white-space: nowrap; }
+        .tier-qty { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.6rem; color: var(--dark); line-height: 1; margin-bottom: 2px; }
+        .tier-2 .tier-qty, .tier-3 .tier-qty { color: var(--dark); }
+        .tier-4 .tier-qty { color: var(--white); }
+        .tier-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; }
+        .tier-2 .tier-label, .tier-3 .tier-label { color: var(--dark); opacity: 0.7; }
+        .tier-4 .tier-label { color: rgba(255,255,255,0.75); }
+        .tier-price { font-weight: 800; font-size: 1.3rem; color: var(--orange); }
+        .tier-2 .tier-price, .tier-3 .tier-price { color: var(--dark); }
+        .tier-4 .tier-price { color: var(--white); }
+        .tier-price span { font-size: 0.8rem; font-weight: 500; }
+        .tier-save { margin-top: 6px; font-size: 0.78rem; font-weight: 700; color: var(--orange); }
+        .tier-2 .tier-save, .tier-3 .tier-save { color: var(--dark); opacity: 0.75; }
+        .tier-4 .tier-save { color: rgba(255,255,255,0.9); }
+
+
+        /* QTY INPUT */
+        .qty-input {
+            width: 44px; height: 30px;
+            border: 1px solid var(--border); border-radius: 6px;
+            background: var(--cream); color: var(--dark);
+            font-family: 'DM Sans', sans-serif; font-weight: 700;
+            font-size: 0.9rem; text-align: center;
+            outline: none; padding: 0 4px;
+        }
+        .qty-input:focus { border-color: var(--orange); }
+        .qty-input::-webkit-inner-spin-button,
+        .qty-input::-webkit-outer-spin-button { opacity: 1; }
+
+        /* SAUCES */
+        .sauces-section { margin-top: 36px; }
+        .sauces-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 800; font-size: 1.1rem; margin-bottom: 4px;
+        }
+        .sauces-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; }
+        .sauces-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .sauce-card {
+            background: var(--white); border: 1px solid var(--border);
+            border-radius: 12px; padding: 14px 16px;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; min-width: 0;
+        }
+        .sauce-info { flex: 1; min-width: 0; }
+        .sauce-name { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sauce-price { font-size: 0.78rem; color: var(--muted); font-weight: 500; margin-top: 2px; white-space: nowrap; }
+        .sauce-price em { color: var(--orange); font-style: normal; font-weight: 700; }
+        .sauce-emoji { font-size: 1.6rem; flex-shrink: 0; }
+        /* DELIVERY */
+        .delivery-page { max-width: 1100px; margin: 0 auto; padding: 48px 28px; }
+        .page-title { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.6rem; margin-bottom: 4px; }
+        .page-sub { font-size: 0.9rem; color: var(--muted); margin-bottom: 28px; }
+        .delivery-layout { display: grid; grid-template-columns: 1fr 330px; gap: 32px; align-items: start; }
+        @media (max-width: 780px) { .delivery-layout { grid-template-columns: 1fr; } }
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+        .menu-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: box-shadow 0.2s; }
+        .menu-card:hover { box-shadow: 0 4px 18px rgba(196,81,26,0.10); }
+        .menu-card-img { width: 100%; height: 130px; background: var(--cream); display: flex; align-items: center; justify-content: center; font-size: 3.2rem; border-bottom: 1px solid var(--border); }
+        .menu-card-body { padding: 16px; }
+        .menu-card-body h3 { font-weight: 700; font-size: 0.95rem; margin-bottom: 5px; }
+        .menu-card-body p { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; line-height: 1.55; }
+        .menu-card-footer { display: flex; align-items: center; justify-content: space-between; }
+        .price { font-weight: 800; font-size: 1.05rem; color: var(--orange); }
+        .price-sub { font-size: 0.7rem; color: var(--muted); }
+        .qty-control { display: flex; align-items: center; gap: 8px; }
+        .qty-btn { width: 30px; height: 30px; border: 1px solid var(--border); background: var(--cream); border-radius: 50%; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 700; transition: all 0.15s; color: var(--dark); }
+        .qty-btn:hover { background: var(--orange); color: var(--white); border-color: var(--orange); }
+        .qty-num { font-weight: 700; font-size: 0.9rem; min-width: 16px; text-align: center; }
+
+        /* ORDER SUMMARY */
+        .order-summary { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 24px; position: sticky; top: 80px; }
+        .order-summary h3 { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.1rem; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+        .order-empty { color: var(--muted); font-size: 0.86rem; text-align: center; padding: 20px 0; }
+        .order-item { display: flex; justify-content: space-between; align-items: center; font-size: 0.875rem; padding: 8px 0; border-bottom: 1px solid var(--cream); }
+        .order-item:last-child { border-bottom: none; }
+        .order-item-name { font-weight: 600; }
+        .order-item-detail { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+        .order-item-price { font-weight: 800; color: var(--orange); white-space: nowrap; }
+
+        /* discount banner in summary */
+        .discount-banner { background: var(--orange-light); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: 0.82rem; font-weight: 700; color: var(--orange); text-align: center; }
+
+        .order-subtotal { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); padding: 10px 0 4px; }
+        .order-total { display: flex; justify-content: space-between; align-items: flex-start; font-weight: 800; font-size: 1rem; padding: 12px 0 20px; border-top: 2px solid var(--dark); margin-top: 4px; }
+        .order-total-label { display: flex; flex-direction: column; gap: 2px; }
+        .order-total-sub { font-size: 0.72rem; font-weight: 500; color: var(--muted); }
+
+        .field-label { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; margin-top: 16px; color: var(--dark); }
+        select, input[type="text"] { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.875rem; background: var(--cream); color: var(--dark); outline: none; transition: border 0.2s; }
+        select:focus, input[type="text"]:focus { border-color: var(--orange); }
+        .btn-order { width: 100%; background: var(--pill-bg); color: var(--pill-text); font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.95rem; padding: 14px; border: none; border-radius: 100px; cursor: pointer; margin-top: 20px; transition: opacity 0.2s; }
+        .btn-order:hover { opacity: 0.85; }
+
+        /* POPUP */
+        .popup-overlay { display: none; position: fixed; inset: 0; background: rgba(26,16,9,0.5); z-index: 999; align-items: center; justify-content: center; }
+        .popup-overlay.show { display: flex; }
+        .popup { background: var(--white); border-radius: 18px; padding: 44px 36px; max-width: 420px; width: 90%; text-align: center; }
+        .popup-emoji { font-size: 3rem; margin-bottom: 16px; }
+        .popup h2 { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.4rem; margin-bottom: 12px; }
+        .popup p { color: var(--muted); font-size: 0.95rem; line-height: 1.65; margin-bottom: 28px; }
+        .popup-close { background: var(--pill-bg); color: var(--pill-text); font-family: 'DM Sans', sans-serif; font-weight: 700; padding: 12px 32px; border: none; border-radius: 100px; cursor: pointer; font-size: 0.95rem; }
+
+        /* TAKEOUT */
+        .takeout-page { max-width: 620px; margin: 80px auto; padding: 0 24px; text-align: center; }
+        .takeout-illustration { font-size: 5rem; margin-bottom: 24px; }
+        .coming-badge { display: inline-block; background: var(--orange-light); color: var(--orange); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 6px 16px; border-radius: 100px; margin-bottom: 20px; }
+        .takeout-page h1 { font-family: 'Playfair Display', serif; font-weight: 800; font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 16px; color: var(--dark); }
+        .takeout-page h1 span { color: var(--orange); }
+        .takeout-page > p { font-size: 1rem; color: var(--muted); line-height: 1.75; margin-bottom: 48px; }
+        .notify-box { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 32px; text-align: left; }
+        .notify-box h3 { font-weight: 700; font-size: 1rem; margin-bottom: 6px; }
+        .notify-box p { font-size: 0.875rem; color: var(--muted); margin-bottom: 20px; }
+        .notify-row { display: flex; gap: 10px; }
+        .notify-row input[type="email"] { flex: 1; padding: 11px 14px; border: 1px solid var(--border); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.875rem; background: var(--cream); color: var(--dark); outline: none; }
+        .notify-row input[type="email"]:focus { border-color: var(--orange); }
+        .notify-row button { background: var(--pill-bg); color: var(--pill-text); font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.875rem; padding: 11px 22px; border: none; border-radius: 100px; cursor: pointer; white-space: nowrap; transition: opacity 0.2s; }
+        .notify-row button:hover { opacity: 0.85; }
+        .notify-success { display: none; color: var(--orange); font-weight: 600; font-size: 0.875rem; margin-top: 12px; }
+        footer { text-align: center; padding: 32px 24px; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--muted); margin-top: 80px; }
+        #tab-home footer { background: var(--cream); margin-top: 0; border-top: none; padding: 28px 24px; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-inner">
+        <div class="nav-logo">Dumpl<em>Dash</em></div>
+        <button class="tab-btn active" onclick="switchTab('home',this)">Home</button>
+        <button class="tab-btn" onclick="switchTab('delivery',this)">Delivery</button>
+        <button class="tab-btn" onclick="switchTab('takeout',this)">Takeout</button>
+    </div>
+</nav>
+
+<!-- HOME -->
+<div id="tab-home" class="tab-content active">
+    <section class="hero">
+        <div class="hero-content">
+            <div class="badge">🥟 Now serving Roeterseiland</div>
+            <h1>Hot dumplings,<br><em>delivered to you.</em></h1>
+            <div class="hero-values">
+                <span class="hero-value">Affordable</span>
+                <span class="hero-dot">·</span>
+                <span class="hero-value">Filling</span>
+                <span class="hero-dot">·</span>
+                <span class="hero-value">Fast</span>
+            </div>
+            <p>Fresh handmade dumplings, delivered straight to your building on the UvA campus. From €0.50 each, with bulk deals for the whole table.</p>
+            <button class="btn-primary" onclick="switchTab('delivery',null)">Order Now →</button>
+        </div>
+    </section>
+
+    <div class="stat-bar">
+        <div class="stat-bar-inner">
+            <div class="stat-item">
+                <div class="stat-num">€0.50</div>
+                <div class="stat-label">per dumpling, from day one</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">15%</div>
+                <div class="stat-label">off when you order 50+</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num">4</div>
+                <div class="stat-label">flavours, including vegan</div>
+            </div>
+        </div>
+    </div>
+
+    <section class="section-wrap">
+        <div class="eyebrow">How it works</div>
+        <div class="section-title">Source cheap. Cook fresh. Deliver fast.</div>
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">01</div>
+                <h3>Source cheap</h3>
+                <p>Frozen dumplings bought in bulk from Asian supermarkets — keeping ingredient costs low from day one.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">02</div>
+                <h3>Cook fresh</h3>
+                <p>Steamed and pan-fried hot at a compact stall right outside the UvA — made to order, not reheated.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">03</div>
+                <h3>Deliver fast</h3>
+                <p>Order online and we bring them to your building on Roeterseiland. No detour, no cold food.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-strip">
+        <div class="about-inner">
+            <div class="eyebrow">About DumplDash</div>
+            <h2>We got tired of overpriced sandwiches.<br>So we did something about it.</h2>
+            <p>DumplDash is a student-run venture bringing affordable, filling, freshly made dumplings directly to the Roeterseiland campus. By students, for students — no compromise on price, speed, or quality.</p>
+        </div>
+    </section>
+    <footer>© 2026 DumplDash · Roeterseiland Campus, Amsterdam · By students, for students</footer>
+</div>
+
+<!-- DELIVERY -->
+<div id="tab-delivery" class="tab-content">
+    <div class="delivery-page">
+        <div class="page-title">Order Delivery</div>
+        <div class="page-sub">Pick your flavours and quantity — the more you order, the less you pay per dumpling.</div>
+
+        <!-- Pricing tiers -->
+        <div class="pricing-tiers">
+            <div class="tier">
+                <div class="tier-qty">1–9</div>
+                <div class="tier-label">dumplings</div>
+                <div class="tier-price">€0.50<span>/pc</span></div>
+            </div>
+            <div class="tier tier-2">
+                <div class="tier-qty">10+</div>
+                <div class="tier-label">dumplings</div>
+                <div class="tier-price">€0.475<span>/pc</span></div>
+                <div class="tier-save">5% off</div>
+            </div>
+            <div class="tier tier-3">
+                <div class="tier-qty">20+</div>
+                <div class="tier-label">dumplings</div>
+                <div class="tier-price">€0.45<span>/pc</span></div>
+                <div class="tier-save">10% off</div>
+            </div>
+            <div class="tier tier-4">
+                <div class="tier-badge">Best value</div>
+                <div class="tier-qty">50+</div>
+                <div class="tier-label">dumplings</div>
+                <div class="tier-price">€0.425<span>/pc</span></div>
+                <div class="tier-save">15% off</div>
+            </div>
+        </div>
+
+        <div class="delivery-layout">
+            <div>
+                <div class="menu-grid" id="menuGrid"></div>
+                <div class="sauces-section">
+                    <div class="sauces-title">Sauces</div>
+                    <div class="sauces-sub">€1.00 each · Add to your order</div>
+                    <div class="sauces-grid" id="saucesGrid"></div>
+                </div>
+            </div>
+            <div class="order-summary">
+                <h3>Your Order</h3>
+                <div id="orderItems"><div class="order-empty">No items yet — add from the menu.</div></div>
+                <div id="discountBanner" class="discount-banner" style="display:none"></div>
+                <div class="order-subtotal" id="orderSubtotal" style="display:none">
+                    <span>Subtotal (full price)</span><span id="subtotalPrice"></span>
+                </div>
+                <div class="order-total" id="orderTotal" style="display:none">
+                    <div class="order-total-label">
+                        <span>Total</span>
+                        <span class="order-total-sub" id="totalDumplings"></span>
+                    </div>
+                    <span id="totalPrice">€0.00</span>
+                </div>
+                <label class="field-label">Delivery location</label>
+                <select id="locationSelect">
+                    <option value="">Select your building…</option>
+                    <option>REC A — Roetersstraat 11</option>
+                    <option>REC B — Roetersstraat 13</option>
+                    <option>REC C — Roetersstraat 15</option>
+                    <option>REC D — Roetersstraat 17</option>
+                    <option>REC H — Nieuwe Achtergracht 166</option>
+                    <option>REC J — Nieuwe Achtergracht 127</option>
+                    <option>REC K — Nieuwe Achtergracht 129</option>
+                    <option>REC L — Nieuwe Achtergracht 131</option>
+                    <option>REC M — Nieuwe Achtergracht 163</option>
+                    <option>CREA — Nieuwe Achtergracht 170</option>
+                </select>
+                <label class="field-label" style="margin-top:12px">Room / floor (optional)</label>
+                <input type="text" placeholder="e.g. Room 1.18, Floor 3…">
+                <button class="btn-order" onclick="placeOrder()">Place Order →</button>
+            </div>
+        </div>
+    </div>
+    <footer>© 2026 DumplDash · Roeterseiland Campus, Amsterdam</footer>
+</div>
+
+<!-- TAKEOUT -->
+<div id="tab-takeout" class="tab-content">
+    <div class="takeout-page">
+        <div class="takeout-illustration">🥡</div>
+        <div class="coming-badge">Coming Soon</div>
+        <h1>Takeout is<br><span>on its way.</span></h1>
+        <p>We're building a pickup option so you can grab your order straight from the stand. Be the first to know when it launches.</p>
+        <div class="notify-box">
+            <h3>Get notified when takeout launches</h3>
+            <p>No spam — just one email when we're ready to go.</p>
+            <div class="notify-row">
+                <input type="email" id="notifyEmail" placeholder="your@student.uva.nl">
+                <button onclick="submitNotify()">Notify Me</button>
+            </div>
+            <div class="notify-success" id="notifySuccess">✓ You're on the list — we'll be in touch!</div>
+        </div>
+    </div>
+    <footer>© 2026 DumplDash · Roeterseiland Campus, Amsterdam</footer>
+</div>
+
+<!-- POPUP -->
+<div class="popup-overlay" id="popupOverlay" onclick="closePopupOutside(event)">
+    <div class="popup">
+        <div class="popup-emoji">🥟</div>
+        <h2>Thanks for your interest!</h2>
+        <p>We're still working hard to bring DumplDash to Roeterseiland. Stay tuned — hot dumplings are coming to your campus very soon.</p>
+        <button class="popup-close" onclick="closePopup()">Got it!</button>
+    </div>
+</div>
+
+<script>
+const menu = [
+    { emoji:"🥟", name:"Pork & Chive",  desc:"Classic handmade dumplings with juicy pork and fragrant garlic chive." },
+    { emoji:"🌶️", name:"Spicy Chicken", desc:"Sichuan-spiced chicken with a clean heat and a hint of ginger." },
+    { emoji:"🥬", name:"Vegetarian",     desc:"Cabbage, tofu, ginger and sesame — light, fresh, and satisfying." },
+    { emoji:"🍄", name:"Vegan",          desc:"Shiitake mushroom, glass noodle and spring onion — fully plant-based." },
+];
+const qty = [0,0,0,0];
+const sauces = [
+    { emoji:"🫙", name:"Soy Sauce",     desc:"Classic dipping sauce" },
+    { emoji:"🫚", name:"Ginger",        desc:"Fresh grated ginger" },
+    { emoji:"🌶️", name:"Chilli Oil",   desc:"Sichuan-style, with heat" },
+    { emoji:"🥜", name:"Peanut Sauce",  desc:"Rich and nutty" },
+    { emoji:"🍯", name:"Sweet Chilli",  desc:"Mild, sweet, tangy" },
+];
+const sauceQty = [0,0,0,0,0];
+
+// Pricing tiers
+function pricePerDumpling(total) {
+    if (total >= 50) return 0.425;
+    if (total >= 20) return 0.45;
+    if (total >= 10) return 0.475;
+    return 0.50;
+}
+function discountLabel(total) {
+    if (total >= 50) return "15% bulk deal";
+    if (total >= 20) return "10% bulk deal";
+    if (total >= 10) return "5% bulk deal";
+    return null;
+}
+
+function totalDumplings() {
+    return qty.reduce((s,q) => s+q, 0);
+}
+
+function renderMenu() {
+    document.getElementById('menuGrid').innerHTML = menu.map((item,i) => `
+        <div class="menu-card">
+            <div class="menu-card-img">${item.emoji}</div>
+            <div class="menu-card-body">
+                <h3>${item.name}</h3>
+                <p>${item.desc}</p>
+                <div class="menu-card-footer">
+                    <div>
+                        <div class="price">€0.50<span style="font-size:0.7rem;font-weight:500;color:var(--muted)">/pc</span></div>
+                        <div class="price-sub">bulk discounts apply</div>
+                    </div>
+                    <div class="qty-control">
+                        <button class="qty-btn" onclick="updateQty(${i},-1)">−</button>
+                        <input class="qty-input" id="qty-${i}" type="number" value="0" min="0" onchange="setQty(${i},this.value)" oninput="setQty(${i},this.value)">
+                        <button class="qty-btn" onclick="updateQty(${i},1)">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>`).join('');
+}
+
+function updateQty(i,d) {
+    qty[i] = Math.max(0, qty[i]+d);
+    const el = document.getElementById(`qty-${i}`);
+    if (el) el.value = qty[i];
+    renderSummary();
+}
+function setQty(i,val) {
+    qty[i] = Math.max(0, parseInt(val)||0);
+    renderSummary();
+}
+function updateSauceQty(i,d) {
+    sauceQty[i] = Math.max(0, sauceQty[i]+d);
+    const el = document.getElementById(`sauceqty-${i}`);
+    if (el) el.value = sauceQty[i];
+    renderSummary();
+}
+function setSauceQty(i,val) {
+    sauceQty[i] = Math.max(0, parseInt(val)||0);
+    renderSummary();
+}
+
+function renderSummary() {
+    const total = totalDumplings();
+    const ppd = pricePerDumpling(total);
+    const lines = qty.map((q,i) => q>0 ? {name:menu[i].name, q, subtotal:q*ppd} : null).filter(Boolean);
+
+    const itemsEl  = document.getElementById('orderItems');
+    const totalEl  = document.getElementById('orderTotal');
+    const subEl    = document.getElementById('orderSubtotal');
+    const banner   = document.getElementById('discountBanner');
+
+    if (!lines.length) {
+        itemsEl.innerHTML = '<div class="order-empty">No items yet — add from the menu.</div>';
+        totalEl.style.display = 'none';
+        subEl.style.display   = 'none';
+        banner.style.display  = 'none';
+        return;
+    }
+
+    const grandTotal  = total * ppd;
+    const fullPrice   = total * 0.50;
+    const saved       = fullPrice - grandTotal;
+
+    // Show discount banner when discount applies
+    if (ppd < 0.50) {
+        banner.style.display = 'block';
+        banner.textContent = `🎉 ${discountLabel(total)} applied — saving €${saved.toFixed(2)}!`;
+        subEl.style.display = 'flex';
+        document.getElementById('subtotalPrice').textContent = `€${fullPrice.toFixed(2)}`;
+    } else {
+        banner.style.display = 'none';
+        subEl.style.display  = 'none';
+    }
+
+    document.getElementById('totalPrice').textContent = `€${grandTotal.toFixed(2)}`;
+    document.getElementById('totalDumplings').textContent = `${total} dumpling${total>1?'s':''} · €${ppd.toFixed(2)}/pc`;
+    totalEl.style.display = 'flex';
+
+    const sauceLines = sauceQty.map((q,i) => q>0 ? {name:sauces[i].name, q, subtotal:q*1.00} : null).filter(Boolean);
+    const sauceTotal = sauceLines.reduce((s,l)=>s+l.subtotal,0);
+    const grandTotalWithSauces = grandTotal + sauceTotal;
+    document.getElementById('totalPrice').textContent = `€${grandTotalWithSauces.toFixed(2)}`;
+
+    const dumplingRows = lines.map(l=>`
+        <div class="order-item">
+            <div>
+                <div class="order-item-name">${l.name}</div>
+                <div class="order-item-detail">${l.q} × €${ppd.toFixed(2)}</div>
+            </div>
+            <div class="order-item-price">€${l.subtotal.toFixed(2)}</div>
+        </div>`).join('');
+
+    const sauceRows = sauceLines.map(l=>`
+        <div class="order-item">
+            <div>
+                <div class="order-item-name">${l.name}</div>
+                <div class="order-item-detail">${l.q} × €1.00</div>
+            </div>
+            <div class="order-item-price">€${l.subtotal.toFixed(2)}</div>
+        </div>`).join('');
+
+    const divider = sauceRows ? `<div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);padding:8px 0 4px">Sauces</div>` : '';
+    itemsEl.innerHTML = dumplingRows + (sauceRows ? divider + sauceRows : '');
+}
+
+function placeOrder() { document.getElementById('popupOverlay').classList.add('show'); }
+function closePopup() { document.getElementById('popupOverlay').classList.remove('show'); }
+function closePopupOutside(e) { if(e.target===document.getElementById('popupOverlay')) closePopup(); }
+
+function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
+    document.getElementById(`tab-${tab}`).classList.add('active');
+    if(btn) { btn.classList.add('active'); return; }
+    document.querySelectorAll('.tab-btn').forEach(b=>{ if(b.textContent.toLowerCase().trim()===tab) b.classList.add('active'); });
+}
+
+function submitNotify() {
+    const email = document.getElementById('notifyEmail').value;
+    if(!email||!email.includes('@')) { alert('Please enter a valid email.'); return; }
+    document.getElementById('notifySuccess').style.display = 'block';
+    document.getElementById('notifyEmail').value = '';
+}
+
+function renderSauces() {
+    document.getElementById('saucesGrid').innerHTML = sauces.map((s,i) => `
+        <div class="sauce-card">
+            <span class="sauce-emoji">${s.emoji}</span>
+            <div class="sauce-info">
+                <div class="sauce-name">${s.name}</div>
+                <div class="sauce-price"><em>€1.00</em> · ${s.desc}</div>
+            </div>
+            <div class="qty-control">
+                <button class="qty-btn" onclick="updateSauceQty(${i},-1)">−</button>
+                <input class="qty-input" id="sauceqty-${i}" type="number" value="0" min="0" onchange="setSauceQty(${i},this.value)" oninput="setSauceQty(${i},this.value)">
+                <button class="qty-btn" onclick="updateSauceQty(${i},1)">+</button>
+            </div>
+        </div>`).join('');
+}
+
+renderMenu();
+renderSauces();
+</script>
+</body>
+</html>
